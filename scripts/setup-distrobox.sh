@@ -8,7 +8,7 @@ echo "--- Provisionamento de Ambientes Distrobox ---"
 # 1. Dev Box (Ubuntu LTS)
 if ! distrobox list | grep -q "dev-box"; then
     echo "A criar dev-box (Ubuntu LTS)..."
-    distrobox create --image docker.io/library/ubuntu:lts --name dev-box --yes
+    distrobox create --image docker.io/library/ubuntu:26.04 --name dev-box --yes
     
     echo "A instalar dependências essenciais dentro da dev-box..."
     distrobox enter dev-box -- bash -c "sudo apt update && sudo apt install -y build-essential curl git pkg-config libssl-dev libpq-dev python3-dev"
