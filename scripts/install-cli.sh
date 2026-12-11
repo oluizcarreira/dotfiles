@@ -10,7 +10,7 @@ echo "--- Iniciando configuração do ambiente CLI ---"
 
 # 1. Instala utilitários via Homebrew
 echo "A instalar ferramentas via Homebrew..."
-brew install eza bat
+brew install eza bat sqlite
 
 # 2. Instala fontes Meslo Nerd Font completas para o Powerlevel10k
 echo "A descarregar Meslo Nerd Font..."
@@ -51,16 +51,30 @@ install_repo https://github.com/romkatv/powerlevel10k.git "$HOME/.oh-my-zsh/cust
 
 # 5. Ligações simbólicas dinâmicas
 echo "A criar links simbólicos a partir de: $DOTFILES_DIR"
-ln -sf "$DOTFILES_DIR/home/.zshrc" "$HOME/.zshrc"
-ln -sf "$DOTFILES_DIR/home/.p10k.zsh" "$HOME/.p10k.zsh"
-ln -sf "$DOTFILES_DIR/home/.gitconfig" "$HOME/.gitconfig"
-ln -sf "$DOTFILES_DIR/home/.tool-versions" "$HOME/.tool-versions"
+link_config() {
+    local src="$DOTFILES_DIR/home/$1" dst="$HOME/$1"
+    mkdir -p "$(dirname "$dst")"
+    if [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]]; then return; fi
+    if [[ -e "$dst" || -L "$dst" ]]; then
+        mv -- "$dst" "$dst.bak.$(date +%s%N)"
+    fi
+    ln -s -- "$src" "$dst"
+}
+for file in .zshrc .p10k.zsh .config/mise/config.toml .config/kitty/kitty.conf .config/kitty/current-theme.conf; do
+    link_config "$file"
+done
+# Keep Git configuration writable and local; remote tooling may modify it.
+if [[ ! -e "$HOME/.gitconfig" && ! -L "$HOME/.gitconfig" ]]; then
+    cp "$DOTFILES_DIR/home/.gitconfig" "$HOME/.gitconfig"
+fi
 
 # 6. Instala o gestor de runtimes mise
 if ! command -v mise &> /dev/null; then
     echo "A instalar mise..."
     curl https://mise.run | sh
 fi
+
+"$HOME/.local/bin/mise" install || { command -v mise >/dev/null && mise install; }
 
 # 7. Configuração da shell padrão
 if [ "$SHELL" != "$(which zsh)" ]; then
