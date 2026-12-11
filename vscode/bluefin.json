@@ -1,0 +1,15 @@
+{
+  "terminal.integrated.defaultProfile.linux": "zsh",
+  "terminal.integrated.profiles.linux": {
+    "Distrobox Ubuntu": {
+      "path": "/usr/bin/distrobox",
+      "args": [
+        "enter",
+        "dev-box"
+      ],
+      "icon": "terminal-linux"
+    }
+  },
+  "dev.containers.dockerPath": "podman",
+  "dev.containers.copyGitConfig": false
+}

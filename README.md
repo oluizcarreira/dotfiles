@@ -1,255 +1,116 @@
-# 🛠️ My Dotfiles & System Setup
+# Dotfiles & environment setup
 
-Personal configurations, post-installation automation, and isolated environments for immutable Linux distributions, with a focus on **Aurora Linux** and **Bluefin**.
+Personal configuration for Bluefin DX, native Windows PowerShell 7 and Ubuntu on WSL 2. Each environment is independent; do not run the Bluefin bootstrap inside a container or WSL.
 
-Although this project was designed with these distributions in mind, the scripts and configurations can be adapted and used on other Linux systems.
+## Getting started
 
----
-
-## 📋 Prerequisites
-
-Before getting started, make sure you have:
-
-- A working Linux installation;
-- `git` installed;
-- Access to GitHub;
-- An SSH key configured to access this private repository;
-- An active internet connection.
-
----
-
-## 🔐 SSH Configuration
-
-Since this is a private repository, configure your SSH key before attempting to clone it.
-
-### 1. Generate a New SSH Key
-
-Run the following command in your terminal:
+Install Git, configure an SSH key in GitHub and clone the private repository:
 
 ```bash
-ssh-keygen -t ed25519 -C "your-email@example.com"
+git clone git@github.com:oluizcarreira/dotfiles.git
+cd dotfiles
 ```
 
-Press `Enter` to accept the default path:
+Keep the checkout at a stable path because shell configuration files are linked to it. Never commit credentials, private keys or corporate settings.
 
-```text
-~/.ssh/id_ed25519
-```
+## Bluefin DX
 
-If prompted, you can also set a passphrase to protect your private key.
-
-### 2. Copy the Public Key
-
-Display your public key:
+Run on the host:
 
 ```bash
-cat ~/.ssh/id_ed25519.pub
+bash bootstrap.sh
 ```
 
-Copy the entire output displayed in the terminal.
+Requires Homebrew, Podman, Distrobox, Flatpak and Zsh. Installs CLI tools, Meslo fonts, Oh My Zsh, Powerlevel10k, mise, Kitty and the selected Flatpaks. Creates Ubuntu 26.04 dev-box and Rocky 9 davinci-box. Existing configuration files are backed up before linking. Native VS Code is expected from Bluefin DX.
 
-### 3. Add the Key to GitHub
+Git configuration is local, not linked. If migrating an older symlink, close remote VS Code sessions and replace it with a local copy:
+```bash
+if test -L ~/.gitconfig; then
+    cp -L ~/.gitconfig ~/.gitconfig.local
+    mv -f ~/.gitconfig.local ~/.gitconfig
+fi
+```
+Review generated credential helpers before committing.
 
-On GitHub:
+## GNOME (optional)
 
-1. Go to **Settings**;
-2. Navigate to **SSH and GPG keys**;
-3. Click **New SSH key**;
-4. Give the key a name to identify the computer;
-5. Paste the public key;
-6. Save the key.
-
----
-
-## 🚀 Installation
-
-After configuring SSH, clone the repository and run the bootstrap script.
-
-### 1. Clone the Repository
+Run `bash gnome/install-extensions.sh` to install compatible user extensions and `bash gnome/install-themes.sh` for WhiteSur icons and Sweet-cursors from their upstream GitHub repositories. Sweet-cursors is pinned to a known revision; no KDE Store download is required. System extensions are supplied by Bluefin. Log out and back in before restoring.
 
 ```bash
-mkdir -p ~/Documents/projects
-
-git clone git@github.com:oluizcarreira/dotfiles.git \
-    ~/Documents/projects/dotfiles
+bash gnome/restore.sh
 ```
 
-### 2. Run the Bootstrap Script
+Run in a GNOME session, not as root. The script backs up affected dconf settings, restores shortcuts, favorites, appearance and extension preferences, and enables/disables installed extensions. It does not install missing extensions. Configure Night Theme Switcher location locally. Review exports before committing; they may contain private or hardware-specific values.
+
+## VS Code
+
+Settings Sync remains the primary synchronization mechanism. Optional local snapshot application (close VS Code first; requires Python 3 and strict JSON, not JSONC):
 
 ```bash
-cd ~/Documents/projects/dotfiles
-
-chmod +x bootstrap.sh
-./bootstrap.sh
+python3 vscode/apply-settings.py bluefin ~/.config/Code/User/settings.json
+bash vscode/install-extensions.sh
 ```
 
-The `bootstrap.sh` script acts as the main orchestrator and executes the scripts responsible for configuring the environment.
-
----
-
-## 📂 Repository Structure
-
-```text
-dotfiles/
-├── bootstrap.sh             # Main configuration script
-├── .gitignore               # Files that should not be versioned
-├── README.md                # Project documentation
-│
-├── home/                    # User configuration files
-│   ├── .gitconfig
-│   ├── .p10k.zsh
-│   ├── .tool-versions
-│   └── .zshrc
-│
-└── scripts/
-    ├── install-apps.sh      # Application installation and permissions
-    ├── install-cli.sh       # CLI tools, Zsh, plugins, fonts, and mise
-    └── setup-distrobox.sh   # Distrobox environment setup
+On Windows use PowerShell:
+```powershell
+python vscode/apply-settings.py windows "$env:APPDATA\Code\User\settings.json"
+Get-Content vscode/extensions.txt | ForEach-Object { code --install-extension $_ }
+Get-Content vscode/extensions-windows.txt | ForEach-Object { code --install-extension $_ }
 ```
 
----
+Machine-specific settings are separated. Gemini project and corporate settings remain local. The merge preserves unrelated top-level keys but replaces managed keys.
 
-## ⚙️ What Does the Bootstrap Configure?
+For development start dev-box and use Dev Containers: Attach to Running Container with Podman. Set remoteUser to your Linux username. Use project virtual environments inside Ubuntu; shared mise runtimes may require compatible libraries.
 
-The installation process is divided into different stages to simplify maintenance and allow each part of the environment to be configured independently.
+## Windows
 
-### 📦 Applications
+In PowerShell, subject to IT policies:
+```powershell
+.\windows\install-cli-windows.ps1
+```
 
-The `install-apps.sh` script is responsible for configuring the applications used on the system, including applications distributed through **Flatpak** and their respective permissions.
+Installs CLI packages via WinGet, configures the PowerShell 7 profile, Oh My Posh, PSFzf and current-user Meslo fonts. Select MesloLGS NF in Windows Terminal. Reopen the terminal or sign out if needed. Git identity and runtime versions remain local. No automatic WSL or corporate software installation.
 
-### 🖥️ Terminal Tools
+## Ubuntu WSL 2
 
-The `install-cli.sh` script configures tools used in the development environment and terminal, including:
+After IT enables WSL, clone into the Linux home directory and run:
+```bash
+bash wsl/bootstrap.sh
+```
+Installs CLI tools, Zsh, plugins, Powerlevel10k, mise and uv. Use Windows Terminal and VS Code Remote - WSL. For 16 GB RAM, optionally start with 6 GB memory and 2 GB swap in .wslconfig; adjust for workloads and IT policy.
 
-- Homebrew;
-- Zsh;
-- Oh My Zsh;
-- Zsh plugins;
-- Powerlevel10k;
-- Fonts;
-- `mise`;
-- Other command-line tools.
+## NordVPN (optional)
 
-### 📦 Distrobox
+The script downloads the release RPM from the official NordVPN repository by default. Run:
+```bash
+bash scripts/install-system.sh
+```
+Reboot when requested and rerun until nordvpn, nordvpn-gui, service and group are configured. Sign out and back in. An optional local release RPM path can be supplied instead.
 
-The `setup-distrobox.sh` script creates the isolated environments used for development and specific software.
-
----
-
-# 📦 Isolated Environments — Distrobox
-
-This project uses **Distrobox** to keep the base operating system as clean as possible.
-
-The idea is to use the immutable operating system as the foundation while running development tools and specific software inside containers.
-
-The containers share the `$HOME` directory, allowing the same personal files and projects to be accessed from both the containers and the main system.
-
----
-
-## 💻 Development — `dev-box`
-
-The `dev-box` environment is based on **Ubuntu LTS** and contains the main tools required for development.
-
-The installed components include:
-
-- `build-essential`;
-- `git`;
-- `curl`;
-- `libssl-dev`;
-- `libpq-dev`;
-- `python3-dev`;
-- Other development tools and dependencies.
-
-### Enter the Environment
+## DaVinci Resolve (optional)
 
 ```bash
-distrobox enter dev-box
-```
-
----
-
-## 🎬 DaVinci Resolve — `davinci-box`
-
-The `davinci-box` environment is based on **Rocky Linux 9** and is intended to run **DaVinci Resolve** using NVIDIA GPU acceleration.
-
-### Enter the Environment
-
-```bash
+bash scripts/setup-davinci.sh
 distrobox enter davinci-box
 ```
+Install the official Blackmagic .run installer inside Rocky. Export the desktop application with distrobox-export --app com.blackmagicdesign.resolve if that desktop entry exists. Verify NVIDIA acceleration and launch manually. The proprietary installer is not included.
 
-### Install DaVinci Resolve
+## Maintenance and validation
 
-The official `.run` installer provided by Blackmagic Design should be executed inside the container.
+- Update Bluefin using its normal update mechanism; update Flatpaks and Homebrew separately.
+- Update Ubuntu with apt and Rocky with dnf inside their respective containers.
+- Review changes before pulling: linked files may contain local edits.
+- GitHub Actions checks Bash, PowerShell, Python and JSON syntax. Syntax checks do not prove successful installation.
+- Test optional modules individually before relying on a fresh installation.
 
-After installation, the application can be exported to the system application menu:
+## Layout
 
-```bash
-distrobox-export --app /opt/resolve/bin/resolve
-```
+- home/: shell, Git template, mise and Kitty configuration
+- scripts/: Bluefin modules and optional NordVPN/Resolve setup
+- gnome/: desktop snapshots and restore/export scripts
+- vscode/: shared and platform settings, extension lists and helpers
+- windows/: native PowerShell bootstrap and prompt
+- wsl/: Ubuntu WSL bootstrap
+- .github/workflows/: syntax validation
 
-After exporting it, DaVinci Resolve should appear alongside the other applications installed on the system.
-
----
-
-# 🌐 Web Applications — PWA
-
-Some web applications are used as standalone applications through the browser.
-
-## Microsoft Teams
-
-Microsoft Teams is not installed through Flatpak in this setup, mainly to avoid potential issues related to enterprise authentication and SSO.
-
-It is recommended to use **Google Chrome** or **Brave** to create a dedicated web application.
-
-Access:
-
-```text
-https://teams.microsoft.com
-```
-
-Then, in the browser, use the **Install Microsoft Teams** or **Install app** option, depending on the browser being used.
-
----
-
-# 🧩 Project Philosophy
-
-This project follows a few principles:
-
-- 🧹 Keep the base operating system as clean as possible;
-- 📦 Use containers for specific tools and environments;
-- 🔄 Make the environment easy to reproduce on a fresh installation;
-- 🛠️ Automate repetitive configuration tasks;
-- 🔐 Avoid versioning sensitive information;
-- 📝 Keep personal configurations versioned and organized.
-
-The goal is to configure a fresh system with as little manual intervention as possible.
-
----
-
-## ⚠️ Notes
-
-This repository contains personal configurations and was developed to meet the specific requirements of my environment.
-
-Before running the scripts on another machine, review the following:
-
-- Installed applications;
-- Directory paths;
-- Permissions;
-- Hardware-specific configurations;
-- GPU drivers;
-- Distrobox configurations;
-- Environment variables;
-- Credentials and tokens.
-
-> **Never add private keys, passwords, tokens, or other credentials to this repository.**
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License**.
-
-See the [`LICENSE`](LICENSE) file for the complete license text.
-
-The configurations and scripts are intended for personal use, but may be freely used, modified, and distributed as a reference for provisioning and maintaining Linux environments.
+MIT — see LICENSE.

@@ -68,7 +68,7 @@ alias pgstatus='pg_ctl -D "$(mise where postgres 2>/dev/null)/data" status'
 # =======================================================
 
 if command -v eza &>/dev/null; then
-  alias ls='eza --icons'
+  alias ls='eza --icons=auto'
 fi
 
 if command -v bat &>/dev/null; then

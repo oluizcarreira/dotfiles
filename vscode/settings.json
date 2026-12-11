@@ -1,0 +1,38 @@
+{
+  "editor.formatOnSave": true,
+  "editor.unicodeHighlight.invisibleCharacters": true,
+  "editor.unicodeHighlight.ambiguousCharacters": true,
+  "editor.unicodeHighlight.nonBasicASCII": false,
+  "files.autoSave": "afterDelay",
+  "explorer.confirmDelete": true,
+  "workbench.sideBar.location": "right",
+  "workbench.iconTheme": "material-icon-theme",
+  "workbench.colorTheme": "Night Owl",
+  "workbench.productIconTheme": "material-product-icons",
+  "security.workspace.trust.untrustedFiles": "prompt",
+  "github.copilot.nextEditSuggestions.enabled": true,
+  "redhat.telemetry.enabled": false,
+  "debug.javascript.automaticallyTunnelRemoteServer": false,
+  "remote.autoForwardPortsSource": "hybrid",
+  "terminal.integrated.fontFamily": "'MesloLGS NF'",
+  "[python]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+  "settingsSync.ignoredSettings": [
+    "dev.containers.dockerPath",
+    "terminal.integrated.profiles.linux",
+    "terminal.integrated.profiles.windows",
+    "terminal.integrated.defaultProfile.linux",
+    "terminal.integrated.defaultProfile.windows",
+    "geminicodeassist.project",
+    "security.allowedUNCHosts",
+    "vs-kubernetes",
+    "dev.containers.copyGitConfig"
+  ],
+  "explorer.confirmDragAndDrop": false
+}
