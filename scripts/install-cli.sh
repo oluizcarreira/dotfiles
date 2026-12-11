@@ -69,12 +69,16 @@ if [[ ! -e "$HOME/.gitconfig" && ! -L "$HOME/.gitconfig" ]]; then
 fi
 
 # 6. Instala o gestor de runtimes mise
-if ! command -v mise &> /dev/null; then
+if ! command -v mise &> /dev/null && [[ ! -x "$HOME/.local/bin/mise" ]]; then
     echo "A instalar mise..."
     curl https://mise.run | sh
 fi
 
-"$HOME/.local/bin/mise" install || { command -v mise >/dev/null && mise install; }
+if command -v mise >/dev/null; then
+    mise install
+else
+    "$HOME/.local/bin/mise" install
+fi
 
 # 7. Configuração da shell padrão
 if [ "$SHELL" != "$(which zsh)" ]; then
