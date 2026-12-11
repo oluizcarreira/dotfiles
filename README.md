@@ -257,7 +257,7 @@ The configurations and scripts are intended for personal use, but may be freely 
 
 ## Bluefin DX setup notes
 
-Run bootstrap on Bluefin, not inside WSL or Distrobox. Native VS Code, Podman and Distrobox are expected to be present. Install Kitty separately if missing. The Flatpak list reflects the current machine, including optional apps. The native Windows bootstrap is in `windows/`; WSL is optional.
+Run bootstrap on Bluefin, not inside WSL or Distrobox. Native VS Code, Podman and Distrobox are expected to be present. Kitty is installed by the Bluefin bootstrap if missing. The Flatpak list reflects the current machine, including optional apps. The native Windows bootstrap is in `windows/`; WSL is optional.
 
 ### VS Code
 Start dev-box with `distrobox enter dev-box`, then attach via Dev Containers: Attach to Running Container. Set `dev.containers.dockerPath` to `podman` locally and configure the attached container with `"remoteUser": "guicarreira"` (replace with your username). Disable automatic Git configuration copying if appropriate. Create virtual environments inside Ubuntu. The shared mise runtime may need separate builds if native libraries are incompatible.
@@ -274,3 +274,7 @@ The bootstrap creates the Rocky container but does not install the proprietary R
 ## Native Windows (PowerShell 7)
 
 From the repository root, run ` .\windows\install-cli-windows.ps1` in PowerShell, subject to your organization's software and script execution policies. No WSL is required. The script installs CLI tools via WinGet and adds a loader to the current user's PowerShell 7 profile, backing up an existing profile before modifying it. Keep the repository at a stable path. Configure a Nerd Font in your terminal separately. Git identity and Python runtime selection are intentionally left to the Windows user or project. Reopen the terminal after installation. Review WinGet warnings and existing profile loaders before rerunning on an already configured machine.
+
+## Ubuntu on WSL
+
+After WSL 2 and Ubuntu have been enabled by your IT administrator, clone the repository into the Linux home directory and run `bash wsl/bootstrap.sh`. This shares Zsh and Powerlevel10k configuration, installs CLI tools, mise and uv, and leaves Git identity and runtime versions to the project. Use Windows Terminal with a Nerd Font and VS Code's WSL extension. Do not run the Bluefin bootstrap inside WSL. For a 16 GB machine, optionally start with 6 GB memory and 2 GB swap in the Windows user .wslconfig; adjust based on workload. VDI limits and nested virtualization depend on IT policy.
