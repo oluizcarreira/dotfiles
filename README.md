@@ -34,7 +34,7 @@ Review generated credential helpers before committing.
 
 ## GNOME (optional)
 
-Run `bash gnome/install-extensions.sh` to install compatible user extensions and `bash gnome/install-themes.sh` for WhiteSur icons. System extensions are supplied by Bluefin. Sweet-cursors is KDE Store item [1393084](https://store.kde.org/p/1393084/). Download its archive and pass it to `bash gnome/install-themes.sh /path/to/Sweet-cursors.tar.xz` if not already installed. Signed download URLs expire. Log out and back in before restoring.
+Run `bash gnome/install-extensions.sh` to install compatible user extensions and `bash gnome/install-themes.sh` for WhiteSur icons and Sweet-cursors from their upstream GitHub repositories. Sweet-cursors is pinned to a known revision; no KDE Store download is required. System extensions are supplied by Bluefin. Log out and back in before restoring.
 
 ```bash
 bash gnome/restore.sh
