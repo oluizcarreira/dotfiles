@@ -5,3 +5,5 @@
 	defaultBranch = main
 [pull]
 	rebase = false
+[credential]
+	helper = "!f() { /var/home/guicarreira/.vscode-server/bin/fd90a6deb021003d28f232fd2199a70348aa3d28/node /tmp/vscode-remote-containers-6b0718e5-65ab-4df9-b5a5-8962e6d8bce0.js git-credential-helper $*; }; f"
