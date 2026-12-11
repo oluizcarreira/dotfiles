@@ -98,10 +98,11 @@ dotfiles/
 ├── home/                    # User configuration files
 │   ├── .gitconfig
 │   ├── .p10k.zsh
-│   ├── .tool-versions
+│   ├── .config/             # mise and Kitty settings
 │   └── .zshrc
 │
 └── scripts/
+    ├── install-system.sh    # Optional NordVPN layering
     ├── install-apps.sh      # Application installation and permissions
     ├── install-cli.sh       # CLI tools, Zsh, plugins, fonts, and mise
     └── setup-distrobox.sh   # Distrobox environment setup
@@ -253,3 +254,19 @@ This project is licensed under the **MIT License**.
 See the [`LICENSE`](LICENSE) file for the complete license text.
 
 The configurations and scripts are intended for personal use, but may be freely used, modified, and distributed as a reference for provisioning and maintaining Linux environments.
+
+## Bluefin DX setup notes
+
+Run bootstrap on Bluefin, not inside WSL or Distrobox. Native VS Code, Podman and Distrobox are expected to be present. Install Kitty separately if missing. The Flatpak list reflects the current machine, including optional apps. The Windows bootstrap is not yet included; WSL is optional.
+
+### VS Code
+Start dev-box with `distrobox enter dev-box`, then attach via Dev Containers: Attach to Running Container. Set `dev.containers.dockerPath` to `podman` locally and configure the attached container with `"remoteUser": "guicarreira"` (replace with your username). Disable automatic Git configuration copying if appropriate. Create virtual environments inside Ubuntu. The shared mise runtime may need separate builds if native libraries are incompatible.
+
+### NordVPN (optional, separate from bootstrap)
+Obtain and verify the official NordVPN release RPM. Run `bash scripts/install-system.sh /path/to/nordvpn-release.rpm`, reboot when requested, then rerun the script until the service and group are configured. Log out and back in. No automatic download is performed because the release RPM URL has not been verified.
+
+### Existing Git configuration
+If ~/.gitconfig is a symlink into this repository, close remote VS Code sessions, back it up and replace the symlink with a local copy of the clean template. Preserve any other local settings you need. Do not commit generated credential helpers.
+
+### DaVinci Resolve
+The bootstrap creates the Rocky container but does not install the proprietary Resolve installer or guarantee GPU compatibility.
