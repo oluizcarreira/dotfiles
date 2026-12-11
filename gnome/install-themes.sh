@@ -10,5 +10,15 @@ if [[ ! -f "$dest/WhiteSur-light/index.theme" ]]; then
     bash "$tmp/WhiteSur/install.sh" -d "$dest"
 fi
 if [[ ! -d "$HOME/.icons/Sweet-cursors/cursors" && ! -d "$dest/Sweet-cursors/cursors" ]]; then
-    echo "Sweet-cursors source not verified; install using Embellish or copy your existing theme."
+    # KDE Store item 1393084; signed download URLs expire.
+    if [[ $# -eq 0 ]]; then
+        echo "Download Sweet-cursors.tar.xz from https://store.kde.org/p/1393084/"
+        echo "Then rerun: bash gnome/install-themes.sh /path/to/Sweet-cursors.tar.xz"
+        exit 1
+    fi
+    mkdir -p "$tmp/cursor"
+    tar -xJf "$1" -C "$tmp/cursor" --no-same-owner --no-same-permissions
+    test -f "$tmp/cursor/Sweet-cursors/index.theme"
+    test -d "$tmp/cursor/Sweet-cursors/cursors"
+    cp -a "$tmp/cursor/Sweet-cursors" "$dest/"
 fi
