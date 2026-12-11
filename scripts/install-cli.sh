@@ -10,16 +10,20 @@ echo "--- Iniciando configuração do ambiente CLI ---"
 
 # 1. Instala utilitários via Homebrew
 echo "A instalar ferramentas via Homebrew..."
-brew install eza bat sqlite
+brew install eza bat
 
 # 2. Instala fontes Meslo Nerd Font completas para o Powerlevel10k
 echo "A descarregar Meslo Nerd Font..."
 mkdir -p "$HOME/.local/share/fonts"
 FONTS_URL="https://github.com/romkatv/powerlevel10k-media/raw/master"
-wget -q -nc "$FONTS_URL/MesloLGS%20NF%20Regular.ttf" -P "$HOME/.local/share/fonts/"
-wget -q -nc "$FONTS_URL/MesloLGS%20NF%20Bold.ttf" -P "$HOME/.local/share/fonts/"
-wget -q -nc "$FONTS_URL/MesloLGS%20NF%20Italic.ttf" -P "$HOME/.local/share/fonts/"
-wget -q -nc "$FONTS_URL/MesloLGS%20NF%20Bold%20Italic.ttf" -P "$HOME/.local/share/fonts/"
+for style in Regular Bold Italic "Bold Italic"; do
+    font="MesloLGS NF $style.ttf"
+    dest="$HOME/.local/share/fonts/$font"
+    if [[ ! -s "$dest" ]]; then
+        curl -fL "$FONTS_URL/${font// /%20}" -o "$dest.tmp"
+        mv "$dest.tmp" "$dest"
+    fi
+done
 fc-cache -fv > /dev/null
 
 # 3. Instala o Oh My Zsh (se não existir)
@@ -71,7 +75,7 @@ fi
 # 6. Instala o gestor de runtimes mise
 if ! command -v mise &> /dev/null && [[ ! -x "$HOME/.local/bin/mise" ]]; then
     echo "A instalar mise..."
-    curl https://mise.run | sh
+    curl -fsSL https://mise.run | sh
 fi
 
 if command -v mise >/dev/null; then
