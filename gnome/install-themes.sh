@@ -10,15 +10,13 @@ if [[ ! -f "$dest/WhiteSur-light/index.theme" ]]; then
     bash "$tmp/WhiteSur/install.sh" -d "$dest"
 fi
 if [[ ! -d "$HOME/.icons/Sweet-cursors/cursors" && ! -d "$dest/Sweet-cursors/cursors" ]]; then
-    # KDE Store item 1393084; signed download URLs expire.
-    if [[ $# -eq 0 ]]; then
-        echo "Download Sweet-cursors.tar.xz from https://store.kde.org/p/1393084/"
-        echo "Then rerun: bash gnome/install-themes.sh /path/to/Sweet-cursors.tar.xz"
-        exit 1
-    fi
-    mkdir -p "$tmp/cursor"
-    tar -xJf "$1" -C "$tmp/cursor" --no-same-owner --no-same-permissions
-    test -f "$tmp/cursor/Sweet-cursors/index.theme"
-    test -d "$tmp/cursor/Sweet-cursors/cursors"
-    cp -a "$tmp/cursor/Sweet-cursors" "$dest/"
+    # Pin the upstream revision; only install the cursor theme.
+    git init -q "$tmp/Sweet"
+    git -C "$tmp/Sweet" remote add origin https://github.com/EliverLara/Sweet.git
+    git -C "$tmp/Sweet" fetch --depth 1 origin 75a5441dc6b982d8b7e60d290e94f9896b56b67b
+    git -C "$tmp/Sweet" checkout -q --detach FETCH_HEAD
+    source="$tmp/Sweet/kde/cursors/Sweet-cursors"
+    test -f "$source/index.theme"
+    test -d "$source/cursors"
+    cp -a "$source" "$dest/"
 fi
