@@ -34,7 +34,7 @@ Review generated credential helpers before committing.
 
 ## GNOME (optional)
 
-Install the three user extensions listed in gnome/extensions.txt using Extension Manager, choosing versions compatible with your GNOME release. System extensions are supplied by Bluefin. Install WhiteSur icons (vinceliuice/WhiteSur-icon-theme) and Sweet-cursors from their trusted original distribution before restoring appearance. These downloads are intentionally manual until their sources and compatibility are verified.
+Run `bash gnome/install-extensions.sh` to install compatible user extensions and `bash gnome/install-themes.sh` for WhiteSur icons. System extensions are supplied by Bluefin. Sweet-cursors still requires a trusted local copy or installation through Embellish. Log out and back in before restoring.
 
 ```bash
 bash gnome/restore.sh
@@ -81,11 +81,11 @@ Installs CLI tools, Zsh, plugins, Powerlevel10k, mise and uv. Use Windows Termin
 
 ## NordVPN (optional)
 
-Obtain the official release RPM from NordVPN and verify its origin. Run:
+The script downloads the release RPM from the official NordVPN repository by default. Run:
 ```bash
-bash scripts/install-system.sh /path/to/nordvpn-release.rpm
+bash scripts/install-system.sh
 ```
-Reboot when requested and rerun until nordvpn, nordvpn-gui, service and group are configured. Sign out and back in. The release RPM is deliberately not downloaded automatically; its current URL is unverified.
+Reboot when requested and rerun until nordvpn, nordvpn-gui, service and group are configured. Sign out and back in. An optional local release RPM path can be supplied instead.
 
 ## DaVinci Resolve (optional)
 
